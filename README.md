@@ -30,7 +30,7 @@ Real output from the platform, with identifying details hidden.
 
 ![Routing table](images/routing-table.svg)
 
-*The routing config that maps each risk tier to a model and effort level (comments removed).*
+*The default routing profile, which maps each risk tier to a model and effort level (comments removed). Fallback modes route the same tiers to other providers, e.g. Sonnet/Opus.*
 
 ![Review receipt](images/review-receipt.svg)
 
