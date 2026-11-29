@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="266" font-family="Menlo,Consolas,monospace" font-size="14"><rect width="100%" height="100%" rx="8" fill="#1e1e1e"/><circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/><text x="74" y="20" fill="#aaa" font-size="12">one review receipt (hashes truncated, paths and names hidden)</text>
+<text x="18" y="52" fill="#d4d4d4" xml:space="preserve">{</text>
+<text x="18" y="72" fill="#d4d4d4" xml:space="preserve">  &quot;order&quot;:    &quot;████████&quot;,</text>
+<text x="18" y="92" fill="#d4d4d4" xml:space="preserve">  &quot;hash&quot;:     &quot;fdb5bd…&quot;,</text>
+<text x="18" y="112" fill="#d4d4d4" xml:space="preserve">  &quot;dir&quot;:      &quot;████████&quot;,</text>
+<text x="18" y="132" fill="#d4d4d4" xml:space="preserve">  &quot;head&quot;:     &quot;996c…&quot;,</text>
+<text x="18" y="152" fill="#d4d4d4" xml:space="preserve">  &quot;verdict&quot;:  &quot;DISPATCH AS-IS&quot;,</text>
+<text x="18" y="172" fill="#d4d4d4" xml:space="preserve">  &quot;size&quot;:     &quot;ROUTINE&quot;,</text>
+<text x="18" y="192" fill="#d4d4d4" xml:space="preserve">  &quot;at&quot;:       &quot;2026-11-27T20:05:44Z&quot;,</text>
+<text x="18" y="212" fill="#d4d4d4" xml:space="preserve">  &quot;expires&quot;:  &quot;2026-11-28T20:05:44Z&quot;,</text>
+<text x="18" y="232" fill="#d4d4d4" xml:space="preserve">  &quot;log&quot;:      &quot;████████&quot;</text>
+<text x="18" y="252" fill="#d4d4d4" xml:space="preserve">}</text></svg>
