@@ -17,18 +17,23 @@ I design and operate a multi-agent software engineering platform that builds, te
 Real output from the platform, with identifying details hidden.
 
 ![Daily database reads](images/reads-chart.svg)
+
 *Daily database reads on the production CRM, 11-14 to 11-28 (UTC), against a 192k/day goal. The spikes on 11-17, 11-20 and 11-27 came from full-scan queries.*
 
 ![Test suite summary](images/test-suite.svg)
+
 *Raw test-runner summary from the full suite on a merged tree: 7,379 tests, 7,377 pass, 0 fail.*
 
 ![Release tags](images/release-tags.svg)
+
 *Production release tags, newest first (feature suffixes hidden). Rollback means redeploying the previous tag.*
 
 ![Routing table](images/routing-table.svg)
+
 *The routing config that maps each risk tier to a model and effort level (comments removed).*
 
 ![Review receipt](images/review-receipt.svg)
+
 *One review receipt, keyed to the hash of the exact work order, with an expiry (hashes truncated, paths and names hidden).*
 
 ---
@@ -39,31 +44,31 @@ Real output from the platform, with identifying details hidden.
 
 ```mermaid
 flowchart TD
-  H[Human owner] -->|goals, priorities| L[Lead agent per product]
+  H[Human owner] -->|goals,<br/>priorities| L[Lead agent<br/>per product]
   L -->|work order| D[Dispatcher]
-  R[(Routing config<br/>risk tier to model)] --> D
-  D -->|isolated git worktree| C[Single-use coder agent]
-  C -->|branch + raw test output| V[Independent reviewer agent]
+  R[(Routing<br/>config: risk<br/>tier to model)] --> D
+  D -->|isolated<br/>git worktree| C[Single-use<br/>coder agent]
+  C -->|branch +<br/>raw test<br/>output| V[Independent<br/>reviewer<br/>agent]
   V --> VD{Approved?}
-  VD -->|no: findings| L
-  VD -->|yes: receipt keyed<br/>to work-order hash| OUT([To Release & Verify])
-  D & V --> E[(Telemetry event log)]
+  VD -->|no:<br/>findings| L
+  VD -->|yes: receipt<br/>keyed to<br/>order hash| OUT([To Release<br/>& Verify])
+  D & V --> E[(Telemetry<br/>event log)]
 ```
 
 **Release & Verify**
 
 ```mermaid
 flowchart TD
-  IN([Approved change]) --> G{Full suite on<br/>merged tree}
+  IN([Approved<br/>change]) --> G{Full suite<br/>on merged<br/>tree}
   G -->|fail| L[Lead agent]
-  G -->|pass| A[Recorded approval<br/>pinned to exact commit]
+  G -->|pass| A[Recorded<br/>approval,<br/>pinned to<br/>exact commit]
   H[Human owner] -->|approves| A
-  A --> FM[Fleet-manager agent]
+  A --> FM[Fleet-manager<br/>agent]
   FM --> T[Release tag] --> P[Deploy]
-  P --> B{Browser verification agent}
-  B -->|fail: lead cannot<br/>report done| L
-  B -->|pass| DONE([Release complete])
-  G --> E[(Telemetry event log)]
+  P --> B{Browser<br/>verification<br/>agent}
+  B -->|fail: lead<br/>cannot<br/>report done| L
+  B -->|pass| DONE([Release<br/>complete])
+  G --> E[(Telemetry<br/>event log)]
 ```
 
 - **Role separation.** A lead agent per product plans work and writes scoped work orders. Fresh, single-use coder agents carry out each order. Independent reviewer agents, never the coder, approve or reject the change. A fleet-manager agent owns releases: it tags and deploys commits that have passed the gates and carry a recorded approval, and it maintains the process rules.
@@ -86,13 +91,13 @@ flowchart TD
 ```mermaid
 flowchart TD
   U[Browser app] --> API[API functions]
-  API --> DB[(Document DB<br/>per-tenant security rules)]
-  DB -->|change events| O[(Outbox)]
-  O --> W[Drain worker<br/>lease + takeover]
-  W --> S[(Per-tenant search index)]
-  REC[Scheduled reconciler] -->|compare| DB
+  API --> DB[(Document DB<br/>per-tenant<br/>security rules)]
+  DB -->|change<br/>events| O[(Outbox)]
+  O --> W[Drain worker<br/>lease +<br/>takeover]
+  W --> S[(Per-tenant<br/>search index)]
+  REC[Scheduled<br/>reconciler] -->|compare| DB
   REC -->|repair| S
-  API & W --> M[Read meter] --> MON[Cloud Monitoring alerts]
+  API & W --> M[Read meter] --> MON[Cloud<br/>Monitoring<br/>alerts]
 ```
 
 Per-tenant data isolation enforced by security rules; a change-data-capture search pipeline with an outbox, lease-based drain workers, and a scheduled reconciler; durable LLM background jobs with automatic recovery; Cloud Monitoring alert policies defined as code; and a per-function database read meter with read budgets.
@@ -102,10 +107,10 @@ Per-tenant data isolation enforced by security rules; a change-data-capture sear
 ```mermaid
 flowchart TD
   AG[Browser dialer] --> SV[Dialer server]
-  SV <-->|call control<br/>Twilio API| TP[Telephony provider]
-  TP -->|status webhooks| SV
-  SV -->|calls, callbacks| CRM[(CRM: source of record)]
-  CRM -->|due callbacks| SV
+  SV <-->|call control<br/>Twilio API| TP[Telephony<br/>provider]
+  TP -->|status<br/>webhooks| SV
+  SV -->|calls,<br/>callbacks| CRM[(CRM: source<br/>of record)]
+  CRM -->|due<br/>callbacks| SV
 ```
 
 Browser-based calling through Twilio with callback reconciliation against the CRM as the single source of record, using optimistic concurrency control (version checks) to handle out-of-order webhooks.
@@ -113,13 +118,13 @@ Browser-based calling through Twilio with callback reconciliation against the CR
 ### 3. Event-driven LLM messaging microservices (Cloud Run, Pub/Sub)
 
 ```mermaid
-flowchart LR
-  EXT[Messaging provider] -->|webhook| IN[Ingest service]
+flowchart TD
+  EXT[Messaging<br/>provider] -->|webhook| IN[Ingest service]
   IN --> Q[[Pub/Sub]] --> RT[Inbound router]
   RT --> OR[Orchestrator]
-  OR <-->|state + retrieval context| DB[(Conversation store)]
-  OR <-->|prompt / reply| LLM[Reply generator<br/>LLM + rule checks]
-  OR --> SND[Rate-limited sender] --> EXT
+  OR <-->|state +<br/>retrieval<br/>context| DB[(Conversation<br/>store)]
+  OR <-->|prompt /<br/>reply| LLM[Reply<br/>generator:<br/>LLM + rule<br/>checks]
+  OR --> SND[Rate-limited<br/>sender] --> EXT
 ```
 
 Separately deployed services for webhook ingest, inbound routing, orchestration, LLM reply generation with retrieval context, rate-limited sending, and authentication. Rule-based quality checks score tone, intent, and next action.
@@ -128,9 +133,9 @@ Separately deployed services for webhook ingest, inbound routing, orchestration,
 
 ```mermaid
 flowchart TD
-  SRC[(Source env)] --> X[Copy tenant files<br/>refuse unsafe paths] --> MAN[(SHA-256 manifest)]
-  MAN --> VER{Verify-only pass:<br/>file set + hashes match}
-  VER -->|mismatch| STOP[Stop, no cutover]
+  SRC[(Source env)] --> X[Copy tenant<br/>files, refuse<br/>unsafe paths] --> MAN[(SHA-256<br/>manifest)]
+  MAN --> VER{Verify-only<br/>pass: file<br/>set + hashes<br/>match}
+  VER -->|mismatch| STOP[Stop, no<br/>cutover]
   VER -->|match| CUT[Cutover] --> DST[(Target env)]
 ```
 
