@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="286" font-family="Menlo,Consolas,monospace" font-size="14"><rect width="100%" height="100%" rx="8" fill="#1e1e1e"/><circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/><text x="74" y="20" fill="#aaa" font-size="12">routing config: risk tier -&gt; model (default profile, comments removed)</text>
-<text x="18" y="52" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_default=&quot;gpt-6-luna&quot;;     CODER_EFFORT_default=&quot;medium&quot;</text>
-<text x="18" y="72" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_hard=&quot;gpt-6-luna&quot;;        CODER_EFFORT_hard=&quot;high&quot;</text>
-<text x="18" y="92" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_rare=&quot;gpt-6-luna&quot;;        CODER_EFFORT_rare=&quot;xhigh&quot;</text>
-<text x="18" y="112" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_opus=&quot;gpt-6-luna&quot;;        CODER_EFFORT_opus=&quot;high&quot;</text>
-<text x="18" y="132" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_opus_hard=&quot;gpt-6-luna&quot;;   CODER_EFFORT_opus_hard=&quot;xhigh&quot;</text>
-<text x="18" y="152" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_sol_low=&quot;gpt-6.2-sol&quot;;    CODER_EFFORT_sol_low=&quot;low&quot;</text>
-<text x="18" y="172" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_sol_med=&quot;gpt-6.2-sol&quot;;    CODER_EFFORT_sol_med=&quot;medium&quot;</text>
-<text x="18" y="192" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_none=&quot;gpt-6-luna&quot;;       REVIEW_EFFORT_none=&quot;low&quot;</text>
-<text x="18" y="212" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_normal=&quot;gpt-6-luna&quot;;     REVIEW_EFFORT_normal=&quot;high&quot;</text>
-<text x="18" y="232" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_critical=&quot;gpt-6.2-sol&quot;;   REVIEW_EFFORT_critical=&quot;medium&quot;</text>
-<text x="18" y="252" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_critical_hard=&quot;gpt-6.2-sol&quot;; REVIEW_EFFORT_critical_hard=&quot;low&quot;</text>
-<text x="18" y="272" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_delta=&quot;gpt-6-luna&quot;;      REVIEW_EFFORT_delta=&quot;medium&quot;</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="226" font-family="Menlo,Consolas,monospace" font-size="14"><rect width="100%" height="100%" rx="8" fill="#1e1e1e"/><circle cx="18" cy="16" r="5" fill="#ff5f56"/><circle cx="36" cy="16" r="5" fill="#ffbd2e"/><circle cx="54" cy="16" r="5" fill="#27c93f"/><text x="74" y="20" fill="#aaa" font-size="12">routing config: risk tier -&gt; model (current profile, values resolved)</text>
+<text x="18" y="52" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_default=&quot;gemini-helium&quot;       CODER_EFFORT_default=&quot;low&quot;</text>
+<text x="18" y="72" fill="#d4d4d4" xml:space="preserve">CODER_FALLBACK_default=&quot;gemini-4-neon&quot;    </text>
+<text x="18" y="92" fill="#d4d4d4" xml:space="preserve">CODER_MODEL_hard=&quot;gemini-4-neon&quot;          CODER_EFFORT_hard=&quot;low&quot;</text>
+<text x="18" y="112" fill="#d4d4d4" xml:space="preserve">CODER_FALLBACK_hard=&quot;gemini-helium&quot;       </text>
+<text x="18" y="132" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_none=&quot;gemini-helium&quot;         REVIEW_EFFORT_none=&quot;low&quot;</text>
+<text x="18" y="152" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_normal=&quot;gemini-helium&quot;       REVIEW_EFFORT_normal=&quot;low&quot;</text>
+<text x="18" y="172" fill="#d4d4d4" xml:space="preserve">REVIEW_FALLBACK_normal=&quot;gemini-4-neon&quot;    </text>
+<text x="18" y="192" fill="#d4d4d4" xml:space="preserve">REVIEW_MODEL_critical=&quot;gemini-4-neon&quot;     REVIEW_EFFORT_critical=&quot;low&quot;</text>
+<text x="18" y="212" fill="#d4d4d4" xml:space="preserve">REVIEW_FALLBACK_critical=&quot;gemini-helium&quot;  </text></svg>

@@ -2,15 +2,15 @@
 
 **Johnson Sheffield**, AI Engineer
 
-I design and operate a multi-agent software engineering platform that builds, tests, reviews, and releases production systems. I own the architecture, specifications, quality gates, and release decisions; AI coding agents implement the work inside a pipeline I designed to route every change through independent review, verified test evidence, and a recorded approval pinned to the exact commit.
+I design and operate a multi-agent software engineering platform that builds, tests, reviews, and releases production systems. I own the architecture, specifications, quality gates, and release rules; AI agents implement the work inside a pipeline I designed to route every change through independent review and verified test evidence, and every release through an authorization pinned to the exact commit.
 
-**At a glance**
+**At a glance** (December 2026)
 
-- 30+ production releases per week on the primary platform over the most recent three weeks, each tagged so the previous release can be redeployed
-- 7,300+ automated tests gating every push to main
-- Daily database reads cut ~85% through performance budgets
-- 3,100+ independent review receipts and 15,000+ logged orchestration events
-- ~2,400 commits per month across multiple production codebases
+- 25+ successful production deploys per week on the primary platform over the most recent three weeks, each tagged so the previous release can be redeployed
+- 8,900+ automated tests that must be green before a change joins main
+- Daily database reads cut ~97%, from an average of 3.5 million a day to about 107,000, through performance budgets
+- 3,000+ recorded review approvals and 19,500+ logged orchestration events
+- 1,700+ commits to main in the last 30 days across four production codebases
 
 ## Proof
 
@@ -18,11 +18,11 @@ Real output from the platform, with identifying details hidden.
 
 ![Daily database reads](images/reads-chart.svg)
 
-*Daily database reads on the production CRM, 11-14 to 11-28 (UTC), against a 192k/day goal. The spikes on 11-17, 11-20 and 11-27 came from full-scan queries.*
+*Daily database reads on the production CRM, 10-22 to 12-22 (UTC), against a 192k/day goal set on 11-13. Average before the goal (10-22 to 11-12): 3.5M a day. Average for the latest week (12-16 to 12-22): 107k a day.*
 
 ![Test suite summary](images/test-suite.svg)
 
-*Raw test-runner summary from the full suite on a merged tree: 7,379 tests, 7,377 pass, 0 fail.*
+*Raw test-runner summary from the full suite on a merged tree: 8,981 tests, 8,979 pass, 0 fail.*
 
 ![Release tags](images/release-tags.svg)
 
@@ -30,11 +30,11 @@ Real output from the platform, with identifying details hidden.
 
 ![Routing table](images/routing-table.svg)
 
-*The default routing profile, which maps each risk tier to a model and effort level (comments removed). Fallback modes route the same tiers to other providers, e.g. Sonnet/Opus.*
+*The current routing profile for coder and reviewer agents, which maps each risk tier to a model, an effort level, and a fallback model. Lead agents run on Claude Opus 5.6 or GPT-6.3 Astra. Other modes route the same tiers to Anthropic or OpenAI models.*
 
 ![Review receipt](images/review-receipt.svg)
 
-*One review receipt, keyed to the hash of the exact work order, with an expiry (hashes truncated, paths and names hidden).*
+*One review receipt, tied to the exact commit that was reviewed (commit truncated, paths and names hidden).*
 
 ---
 
@@ -45,13 +45,14 @@ Real output from the platform, with identifying details hidden.
 ```mermaid
 flowchart TD
   H[Human owner] -->|goals,<br/>priorities| L[Lead agent<br/>per product]
-  L -->|work order| D[Dispatcher]
+  L -->|big or parallel<br/>work: order| D[Dispatcher]
+  L -->|smaller work:<br/>codes it in its<br/>own worktree| V
   R[(Routing<br/>config: risk<br/>tier to model)] --> D
   D -->|isolated<br/>git worktree| C[Single-use<br/>coder agent]
   C -->|branch +<br/>raw test<br/>output| V[Independent<br/>reviewer<br/>agent]
   V --> VD{Approved?}
   VD -->|no:<br/>findings| L
-  VD -->|yes: receipt<br/>keyed to<br/>order hash| OUT([To Release<br/>& Verify])
+  VD -->|yes: receipt<br/>keyed to<br/>exact commit| OUT([To Release<br/>& Verify])
   D & V --> E[(Telemetry<br/>event log)]
 ```
 
@@ -61,26 +62,27 @@ flowchart TD
 flowchart TD
   IN([Approved<br/>change]) --> G{Full suite<br/>on merged<br/>tree}
   G -->|fail| L[Lead agent]
-  G -->|pass| A[Recorded<br/>approval,<br/>pinned to<br/>exact commit]
-  H[Human owner] -->|approves| A
-  A --> FM[Fleet-manager<br/>agent]
-  FM --> T[Release tag] --> P[Deploy]
+  G -->|pass| FM[Fleet-manager<br/>agent]
+  H[Human owner] -->|sets release<br/>rules| FM
+  FM --> A[Recorded<br/>authorization,<br/>pinned to<br/>exact commit]
+  A --> T[Release tag] --> P[Deploy]
   P --> B{Browser<br/>verification<br/>agent}
   B -->|fail: lead<br/>cannot<br/>report done| L
   B -->|pass| DONE([Release<br/>complete])
   G --> E[(Telemetry<br/>event log)]
 ```
 
-- **Role separation.** A lead agent per product plans work and writes scoped work orders. Fresh, single-use coder agents carry out each order. Independent reviewer agents, never the coder, approve or reject the change. A fleet-manager agent owns releases: it tags and deploys commits that have passed the gates and carry a recorded approval, and it maintains the process rules.
-- **Risk-based model routing.** Every task gets a risk tier (none, normal, critical) that maps to a model and effort level from one config file. Routine work goes to a fast mid-tier model; critical reviews go to a frontier model.
+- **Role separation.** A lead agent per product plans the work and writes the smaller changes itself. Big or parallel work goes to fresh, single-use coder agents through scoped work orders. An independent reviewer agent, never the author, approves or rejects every finished branch. A fleet-manager agent owns releases: under rules the human owner sets, it authorizes the exact commit that passed the gates, and it maintains the process rules.
+- **Lean by design.** The process is measured and trimmed. In December, separate reviews of work orders were dropped in favor of one independent review per finished branch. Low-risk changes can join main after a clean review and a green full suite, without a separate authorization; going live still requires one.
+- **Risk-based model routing.** Every task gets a risk tier (none, normal, critical) that maps to a model and effort level from one config file. Routine work goes to a fast model; hard coding tasks and critical reviews go to a stronger one, and each has the other as its fallback.
 - **Multi-provider failover.** A mode switch moves the entire agent team between Anthropic, OpenAI, and Google when quotas or outages hit.
 - **Worktree isolation.** Every job runs in its own Git worktree under a fixed root. The dispatcher refuses any job pointed elsewhere, so parallel agents never share a working tree.
-- **Hash-bound review receipts.** Each approval is recorded as a receipt keyed to the SHA-256 of the exact work order. If the order changes, the old approval no longer matches and a fresh review is required.
+- **Commit-bound review receipts.** Each approval is recorded as a receipt tied to the exact commit that was reviewed. New code on the branch means a new commit, which needs its own review.
 - **Evidence over claims.** Reviewers accept only raw test-runner output (tests, pass, fail, exit code), never an agent's statement that tests passed. The full suite runs on the merged tree before anything reaches main.
 - **Manual mutation testing.** New tests must fail against deliberately broken code, proving they can actually catch the bug.
 - **Browser verification agents.** After each release, a headless-browser agent signs in to the live app and checks the changed screens. If the check fails, the lead agent is blocked from reporting the work as done.
 - **Telemetry.** Every dispatch, review, and gate decision is written to an append-only event log used for cost and throughput reporting.
-- **Release discipline.** Every production release requires a recorded approval pinned to the exact commit and gets a release tag, so any earlier release can be redeployed.
+- **Release discipline.** Every production release requires a recorded authorization pinned to the exact commit and gets a release tag, so any earlier release can be redeployed.
 
 ---
 
@@ -152,7 +154,7 @@ An OAuth 2.0 authorization server (authorization code flow) that lets outside ap
 - **Concurrency control:** leases with takeover and recovery for single-writer background workers; optimistic concurrency control (version checks) for webhook races
 - **Durable jobs:** crash-safe job records with scheduled recovery sweeps that restart stalled work
 - **Idempotency:** repeated webhook deliveries and retries never double-send
-- **CI/CD gates:** independent review, full suite on the merged tree, recorded approval, tag, deploy, then browser verification after release
+- **CI/CD gates:** independent review, full suite on the merged tree, recorded authorization, tag, deploy, then browser verification after release
 - **Performance budgets:** read limits written as requirements and checked by tests that stay flat as data grows
 
 ## Stack
@@ -160,7 +162,7 @@ An OAuth 2.0 authorization server (authorization code flow) that lets outside ap
 - **AI & agents:** Claude Code, OpenAI Codex, Google Gemini, MCP, multi-agent orchestration, RAG, LLM integration
 - **Voice & media:** Twilio (Voice, SIP, SMS), Vapi, Deepgram, ElevenLabs (narration for agent-produced website demo videos)
 - **Languages & frameworks:** JavaScript / Node.js (Express), Python (Flask, FastAPI), SQL, HTML/CSS, Bash
-- **Cloud & infrastructure:** Google Cloud Run, Firebase, Firestore, Pub/Sub, Cloud Monitoring, SQLite, Docker, Terraform, GitHub Actions
+- **Cloud & infrastructure:** Google Cloud Run, Firebase, Firestore, Pub/Sub, Cloud Monitoring, Meilisearch, SQLite, Docker, Terraform, GitHub Actions
 - **Integrations:** OAuth 2.0, REST APIs, webhooks, Salesforce, HubSpot, Zoho, GoHighLevel, n8n, Make, Zapier
 
 ---
